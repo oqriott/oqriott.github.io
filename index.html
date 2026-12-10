@@ -84,6 +84,18 @@
     letter-spacing: -.03em;
     overflow-wrap: anywhere;
   }
+  .name { position: relative; display: inline-block; }
+  .pfp {
+    position: absolute;
+    left: calc(100% + .22em);
+    top: 50%;
+    width: .8em;
+    height: .8em;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    object-fit: cover;
+    filter: drop-shadow(0 6px 16px rgb(0 0 0 / .35));
+  }
   .bio { color: var(--muted); max-width: 34ch; margin: 16px auto 36px; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 
@@ -123,15 +135,6 @@
   @keyframes pop-out { to { opacity: 0; transform: translateY(30px) scale(.92); } }
   @keyframes fade { from { opacity: 0; } }
   body:has(dialog[open]) { overflow: hidden; }
-
-  .music {
-    position: fixed;
-    right: calc(16px + env(safe-area-inset-right, 0px));
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    min-width: 0;
-    padding: 10px 18px;
-    font-size: .9rem;
-  }
 
   .window-bar {
     display: flex;
@@ -173,10 +176,8 @@
   </video>
   <div class="shade" aria-hidden="true"></div>
 
-  <button class="btn glass music" type="button" id="music" hidden>Play music</button>
-
   <main>
-    <h1>oqriott</h1>
+    <h1><span class="name">oqriott<img class="pfp" src="PFP.png" alt="" aria-hidden="true"></span></h1>
     <p class="bio">js archiving</p>
     <div class="actions">
       <a class="btn glass primary" href="https://github.com/oqriott" target="_blank" rel="noopener">GitHub</a>
@@ -253,9 +254,8 @@
 
   // Background music, shuffled from the audio/ folder.
   const TRACKS = [];
-  const VOLUME = 0.12; // 0 = silent, 1 = full
+  const VOLUME = 0.08; // 0 = silent, 1 = full
 
-  const music = document.getElementById("music");
   const player = new Audio();
   player.volume = VOLUME;
   let files = [], queue = [], failures = 0, last = "";
@@ -293,22 +293,18 @@
   player.addEventListener("ended", next);
   player.addEventListener("playing", () => { failures = 0; });
   player.addEventListener("error", () => { if (++failures < files.length) next(); });
-  player.addEventListener("play", () => { music.textContent = "Pause music"; });
-  player.addEventListener("pause", () => { music.textContent = "Play music"; });
-  music.addEventListener("click", () => player.paused ? play() : player.pause());
 
   // Browsers block sound until the visitor interacts, so retry on first click or key press
-  function unlock(e) {
+  function unlock() {
     if (!files.length) return;
     document.removeEventListener("click", unlock, true);
     document.removeEventListener("keydown", unlock, true);
-    if (e.target !== music && player.paused) play();
+    if (player.paused) play();
   }
 
   findTracks().then((found) => {
     if (!found.length) return;
     files = found;
-    music.hidden = false;
     load();
     document.addEventListener("click", unlock, true);
     document.addEventListener("keydown", unlock, true);
